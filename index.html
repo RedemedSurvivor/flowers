@@ -1,111 +1,152 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>So I Grew You Some</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="styles.css">
-</head>
-<body class="theme-botanical" data-species="grand">
-  <!-- Atmospheric glow (only after the bloom; the landing stays pure black) -->
-  <div id="ambient-glow"></div>
-
-  <!-- ASCII bouquet layer -->
-  <div id="canvas-container">
-    <canvas id="ascii-canvas"></canvas>
-  </div>
-
-  <!-- Pixel-art intro: seedling, farmer, watering can -->
-  <canvas id="intro-canvas" aria-hidden="true"></canvas>
-
-  <!-- Landing: the quote and the water drop -->
-  <main id="landing" aria-label="Landing">
-    <div class="quote">
-      <p class="quote-eyebrow">for you, specifically</p>
-      <h1 class="quote-line">
-        <span class="ql ql-1">For the days you need flowers</span>
-        <span class="ql ql-2">&amp; I'm not there to bring them&hellip;</span>
-      </h1>
-      <p class="quote-kicker"><span>so I grew you some.</span></p>
-    </div>
-
-    <div class="water-cta">
-      <button id="btn-water" class="drop-btn" aria-label="Water the seedling">
-        <svg class="drop-svg" viewBox="0 0 64 80" aria-hidden="true">
-          <defs>
-            <linearGradient id="dropFill" x1="0" y1="0" x2="0.4" y2="1">
-              <stop offset="0" stop-color="#bfe8ff"/>
-              <stop offset="0.55" stop-color="#4fb0ff"/>
-              <stop offset="1" stop-color="#1d6fe0"/>
-            </linearGradient>
-            <radialGradient id="dropShine" cx="0.35" cy="0.55" r="0.35">
-              <stop offset="0" stop-color="#ffffff" stop-opacity="0.95"/>
-              <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
-            </radialGradient>
-          </defs>
-          <path d="M32 4 C32 4 6 36 6 52 a26 26 0 0 0 52 0 C58 36 32 4 32 4 Z" fill="url(#dropFill)"/>
-          <ellipse cx="22" cy="50" rx="7" ry="11" fill="url(#dropShine)" transform="rotate(18 22 50)"/>
-          <circle cx="40" cy="64" r="2.4" fill="#ffffff" opacity="0.7"/>
-        </svg>
-        <span class="drop-ripple"></span>
-      </button>
-      <p class="water-hint">tap the drop to water her</p>
-    </div>
-  </main>
-
-  <!-- Speech bubbles (positioned by garden_intro.js) -->
-  <div id="plant-bubble" class="pixel-bubble"><span>psst&hellip; water me?</span></div>
-  <div id="farmer-bubble" class="pixel-bubble farmer"><span></span></div>
-
-  <!-- Flower bio card -->
-  <aside id="botanical-card-container" aria-live="polite">
-    <button id="bio-toggle" class="bio-toggle" aria-expanded="true" aria-controls="botanical-card" title="Hide / show the story">
-      <span class="when-open" aria-hidden="true">&times;</span>
-      <span class="when-closed" aria-hidden="true">&#127800;</span>
-    </button>
-    <article class="botanical-card" id="botanical-card">
-      <div class="bio-badge" id="bio-species-tag"></div>
-      <h2 class="bio-title" id="bio-name"></h2>
-      <div class="bio-botanical-name" id="bio-botanical-name"></div>
-      <p class="bio-text" id="bio-description"></p>
-      <div class="bio-fact-box">
-        <span class="fact-tag">&#10024; fun fact</span>
-        <span id="bio-fact"></span>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f5f0e3" />
+    <title>So I grew you some. · The Pocket Garden</title>
+    <meta
+      name="description"
+      content="Wander through a living field of flowers, from the last golden light to a sky sewn with fireflies. A flower letter for you."
+    />
+    <link rel="stylesheet" href="./field.css" />
+    <link rel="stylesheet" href="./afterglow.css" />
+    <script defer src="./botanicals.js"></script>
+    <script defer src="./media/ground.js"></script>
+    <script defer src="./media/flora.js"></script>
+    <script defer src="./media/extra.js"></script>
+    <script defer src="./afterglow.js"></script>
+    <script defer src="./field.js"></script>
+  </head>
+  <body>
+    <section id="cinema" hidden role="dialog" aria-modal="true" aria-label="Afterglow, a living flower field" aria-describedby="film-desc">
+      <p class="sr" id="film-desc">Travel across a golden meadow of lilies and roses into sunset and a moonlit sky with firefly hearts. Use the light controls to jump, pause the journey, or grow a bouquet. Tap a flower for a note.</p>
+      <canvas class="terrain" aria-hidden="true"></canvas><canvas class="flowers" aria-label="A meadow filled with blooms"></canvas><canvas class="motes" aria-hidden="true"></canvas>
+      <button class="hud brand" id="film-index" type="button" aria-label="Choose a flower note" aria-expanded="false" aria-controls="flower-index"><svg viewBox="0 0 28 36" aria-hidden="true"><path d="M13 33q4-14 1-27m0 18q-9-1-11-9 9 1 11 7m1-6q4-9 11-10-2 8-11 10M15 9q-8-4-6-8 6 0 6 8z"/></svg><span>The Pocket Garden</span><small aria-hidden="true">⌄</small></button>
+      <div id="flower-index" hidden><b>FIELD NOTES</b><div role="group" aria-label="Choose a botanical specimen"></div></div>
+      <div class="hud watch monotype" aria-hidden="true"><span id="sky-time">17:42</span><span id="sky-symbol">☼</span></div>
+      <button type="button" id="film-pause" class="hud pause lens-button" aria-label="Pause journey" title="Pause journey"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4v12m6-12v12"/></svg></button>
+      <div id="film-pick" class="film-pick" hidden role="status"><b></b><span></span></div>
+      <div class="bottom">
+        <div><div class="monotype eyeline" id="film-plate">FIELD STUDY 01 / 03</div><h2 class="film-title" id="film-title">Golden hour.</h2><p class="film-subtitle" id="film-line">All these flowers, and I thought of you.</p></div>
+        <nav aria-label="Flower field controls"><div class="film-times" role="group" aria-label="Choose field light">
+          <button type="button" data-light="0" aria-pressed="true">Golden hour</button><button type="button" data-light="1" aria-pressed="false">Sunset</button><button type="button" data-light="2" aria-pressed="false">Moonrise</button></div>
+          <div class="film-links"><button class="film-map" id="film-map" aria-label="View ASCII field"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m2 5 5-2 6 3 5-2v12l-5 2-6-3-5 2zm5-2v12m6-9v12"/></svg><span>Field map</span></button><button class="film-link" id="film-return">Grow a bouquet <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 16 16 4M6 4h10v10"/></svg></button></div>
+        </nav>
       </div>
-      <div class="bio-note">
-        <span class="note-tag">a note from me &#9825;</span>
-        <p id="bio-note"></p>
-      </div>
-    </article>
-  </aside>
-
-  <!-- Controls dock -->
-  <nav id="garden-dock" aria-label="Garden controls">
-    <div class="dock-group" role="group" aria-label="Flower">
-      <button class="chip is-active" data-species-key="grand" data-label="Bouquet">&#128144;</button>
-      <button class="chip" data-species-key="roses" data-label="Roses">&#127801;</button>
-      <button class="chip" data-species-key="chrysanthemums" data-label="Mums">&#127804;</button>
-      <button class="chip" data-species-key="lilies" data-label="Lilies">&#127802;</button>
-      <button class="chip" data-species-key="peonies" data-label="Peonies">&#127800;</button>
+    </section>
+    <div class="folio">
+      <header>
+        <div class="identity">
+          <svg viewBox="0 0 40 42" width="37" height="40" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">
+              <path
+                d="M20 38Q23 23 20 17M20 30Q11 29 9 21Q16 21 21 28M21 25Q27 17 32 18Q31 24 21 27"
+              />
+              <path
+                d="M20 18Q13 22 10 17Q11 13 16 13Q9 11 11 7Q14 4 18 10Q15 2 20 2Q24 3 23 10Q28 4 31 8Q33 12 26 14Q34 14 31 19Q26 21 23 17Q22 23 18 21Z"
+              />
+              <circle cx="21" cy="14" r="2.8" />
+            </g></svg
+          ><span>The Pocket Garden</span>
+        </div>
+        <button type="button" id="sound" class="quiet" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 10h4l5-4v12l-5-4H3zM16 9q3 3 0 6m3-9q5 6 0 12" /></svg
+          ><span>Sound off</span>
+        </button>
+      </header>
+      <main>
+        <section class="letter" aria-labelledby="title">
+          <div class="eyebrow">
+            <i></i><span id="chapter">A FLOWER LETTER</span><b>/</b><span id="number">01</span>
+          </div>
+          <h1 id="title">So I grew <br /><em>you some.</em></h1>
+          <p id="copy" class="copy">
+            For the days you need flowers and I'm not there to bring them.
+          </p>
+          <div class="actions">
+            <button id="next" class="primary" type="button">
+              <svg id="actionicon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 2C10 6 5.5 10.5 5.5 15a6.5 6.5 0 0 0 13 0C18.5 10.5 14 6 12 2Z" />
+                <path d="M9 15q0 3 3 3" /></svg
+              ><span id="nextlabel">Water the seed</span
+              ><span class="arrow" aria-hidden="true"
+                ><svg class="diagonal" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M3 13L13 3M4 3h9v9" /></svg
+              ></span></button
+            ><button type="button" id="enter-film" class="enter-cinema">Visit the flower field ↗</button><button type="button" id="back" class="back" hidden>← Start again</button>
+          </div>
+          <div class="notes" id="notes" hidden>
+            <span class="micro">PICK A FLOWER TO READ ITS NOTE</span>
+            <div id="choices" role="group" aria-label="Choose a flower"></div>
+          </div>
+          <div class="signature">
+            <svg viewBox="0 0 54 24" width="48" height="24" aria-hidden="true">
+              <path
+                d="M3 20Q24 21 36 7M19 18Q22 8 29 7Q30 14 19 18ZM28 13Q40 16 45 9Q37 7 28 13ZM33 10Q33 3 40 2Q40 7 33 10Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.3"
+              /></svg
+            ><span>for you, specifically.</span>
+          </div>
+        </section>
+        <figure class="plate">
+          <div class="print" id="print">
+            <svg
+              id="art"
+              viewBox="0 0 740 620"
+              preserveAspectRatio="xMidYMid slice"
+              role="img"
+              aria-labelledby="art-title art-desc"
+            >
+              <title id="art-title">The pocket garden</title>
+              <desc id="art-desc">
+                An illustrated garden in evening light, with a small pixel gardener, a seedling and
+                engraved wildflowers.
+              </desc>
+            </svg>
+            <div class="plate-top" aria-hidden="true">
+              <span id="scene-label">PLATE I</span><span class="edition">HAND-GROWN EDITION</span>
+            </div>
+            <button id="hotstart" class="seed-tag" type="button">
+              psst… water me? <span>♡</span></button
+            ><button type="button" id="ink" class="field-tab" aria-pressed="false" hidden>
+              View ASCII field
+            </button>
+            <div class="progress" id="progress" hidden>
+              <span id="progresscopy">Watering the seed</span>
+            </div>
+            <button id="tofield" class="field-tab" type="button" hidden>
+              Step into the meadow
+              <span
+                ><svg class="diagonal" viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M3 13L13 3M4 3h9v9" /></svg
+              ></span>
+            </button>
+          </div>
+          <figcaption>
+            <span><b id="fig">FIG. 01</b><i></i><span id="artname">The waiting garden</span></span
+            ><span id="serial">01 / 03</span>
+          </figcaption>
+        </figure>
+      </main>
+      <footer>
+        <div class="steps" aria-label="Garden chapters">
+          <span class="current" data-step="0"><b>01</b> Seed</span><i></i
+          ><span data-step="1"><b>02</b> Bouquet</span><i></i
+          ><span data-step="2"><b>03</b> Meadow</span>
+        </div>
+        <a href="classic.html"
+          >Original ASCII garden
+          <span aria-hidden="true"
+            ><svg class="diagonal" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M3 13L13 3M4 3h9v9" /></svg></span
+        ></a>
+      </footer>
     </div>
-    <div class="dock-sep"></div>
-    <div class="dock-group swatches" role="group" aria-label="Colour theme">
-      <button class="swatch is-active" style="--sw:conic-gradient(#f5203c 0 33%,#ffb914 0 66%,#32c344 0)" data-theme-key="original" data-label="Classic"></button>
-      <button class="swatch" style="--sw:conic-gradient(#ffcd2d 0 50%,#b4781e 0)" data-theme-key="golden" data-label="Gold"></button>
-      <button class="swatch" style="--sw:conic-gradient(#ff7da5 0 50%,#fff0f6 0)" data-theme-key="sakura" data-label="Sakura"></button>
-      <button class="swatch" style="--sw:conic-gradient(#ff0080 0 50%,#00f5ff 0)" data-theme-key="cyberpunk" data-label="Neon"></button>
-      <button class="swatch" style="--sw:conic-gradient(#1ef541 0 50%,#063d10 0)" data-theme-key="matrix" data-label="Matrix"></button>
-    </div>
-    <div class="dock-sep"></div>
-    <button id="btn-sound" class="chip icon" aria-pressed="true" data-label="Sound">
-      <span class="snd-on" aria-hidden="true">&#128276;</span><span class="snd-off" aria-hidden="true">&#128277;</span>
-    </button>
-    <button id="btn-rewater" class="chip icon accent" data-label="Water again">&#128167;</button>
-  </nav>
-
-  <script src="lily_bouquet.js"></script>
-  <script src="garden_intro.js"></script>
-</body>
+    <span id="live" class="sr" aria-live="polite"></span
+    ><noscript><p>Turn on JavaScript to watch this garden bloom.</p></noscript>
+  </body>
 </html>
